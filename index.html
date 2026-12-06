@@ -158,6 +158,43 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
 </div>
 </div>
 
+<style>
+#reviews{display:block;max-width:760px;margin:26px auto 40px;background:linear-gradient(165deg,#0b1327,#060b1a 55%,#0d1730);color:#f0e7cf;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(201,162,39,.55), inset 0 0 0 6px #060b1a, inset 0 0 0 7.5px rgba(201,162,39,.75);padding:34px 26px 38px;position:relative;font-family:'Noto Serif Sinhala',serif}
+#reviews::before{content:'';position:absolute;inset:15px;border:1.5px solid rgba(201,162,39,.35);border-radius:4px;pointer-events:none}
+#reviews h2{color:#f3d67c;text-align:center;margin:0 0 6px;font-size:1.45rem}
+#reviews .rv-sub{text-align:center;color:#cfc39f;margin:0 0 20px;font-size:.98rem}
+#reviews label{display:block;margin:14px 0 6px;color:#e8dcb5;font-size:.95rem}
+#reviews input[type=text],#reviews textarea{width:100%;box-sizing:border-box;background:#0a1122;color:#f0e7cf;border:1px solid rgba(201,162,39,.5);border-radius:8px;padding:11px 12px;font-size:1rem;font-family:inherit}
+#reviews input[type=text]:focus,#reviews textarea:focus{outline:none;border-color:#f3d67c;box-shadow:0 0 0 3px rgba(243,214,124,.18)}
+#rv-stars{font-size:30px;line-height:1}
+#rv-stars button{background:none;border:none;font-size:30px;cursor:pointer;color:#5a5340;padding:2px 3px}
+#rv-stars button.on{color:#f3d27a}
+#rv-send{margin-top:16px;background:linear-gradient(180deg,#e9c860,#b98a1e);color:#231a02;border:none;border-radius:9px;padding:12px 26px;font-size:1.05rem;font-weight:700;cursor:pointer;font-family:inherit}
+#rv-send:disabled{opacity:.55}
+#rv-msg{margin-top:10px;min-height:1.2em;color:#a7e8a0;font-size:.95rem}
+.rv-item{border-top:1px solid rgba(201,162,39,.28);padding:14px 2px 6px;margin-top:14px}
+.rv-item .rv-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.rv-item .rv-name{font-weight:700;color:#f3d67c}
+.rv-item .rv-star{color:#f3d27a;letter-spacing:2px}
+.rv-item .rv-date{color:#9a917a;font-size:.82rem;margin-left:auto}
+.rv-item .rv-body{margin:6px 0 8px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+#rv-empty{color:#cfc39f;text-align:center;padding:12px 0 2px}
+</style>
+<div id="reviews">
+<h2><span class="tx-si">අදහස් සහ ඇගයීම්</span><span class="tx-en">Reviews &amp; Comments</span></h2>
+<p class="rv-sub"><span class="tx-si">ඔබේ කියවීම ගැන අදහසක් දාන්න — එය හැමෝටම පේනවා.</span><span class="tx-en">Leave a comment about your reading — everyone can see it.</span></p>
+<label><span class="tx-si">ඔබේ නම</span><span class="tx-en">Your name</span></label>
+<input type="text" id="rv-name" maxlength="60" autocomplete="name">
+<label><span class="tx-si">ඔබේ ඇගයීම</span><span class="tx-en">Your rating</span></label>
+<div id="rv-stars"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button><button type="button" data-v="4">★</button><button type="button" data-v="5">★</button></div>
+<label><span class="tx-si">ඔබේ අදහස</span><span class="tx-en">Your comment</span></label>
+<textarea id="rv-body" maxlength="500" rows="4"></textarea>
+<input type="text" id="rv-web" style="display:none" tabindex="-1" autocomplete="off">
+<button id="rv-send" type="button"><span class="tx-si">අදහස දාන්න</span><span class="tx-en">Post comment</span></button>
+<div id="rv-msg"></div>
+<div id="rv-list"></div>
+</div>
+
 <footer id="t-foot">Welapathkada — calculated by the traditional Lahiri method.</footer>
 </div>
 <script>
@@ -1072,6 +1109,51 @@ document.getElementById('lb-si').addEventListener('click', () => setTimeout(plLa
 document.getElementById('lb-en').addEventListener('click', () => setTimeout(plLang, 30));
 fillHospitals();
 plLang();
+</script>
+<script>
+(function(){
+  if (window.__checkMode) return;
+  var SB='https://wnmpwgtxhelhmmjdmtyl.supabase.co', KEY='sb_publishable_rTQKUOU5Apze560o0uZEaQ_OeNQs2MX';
+  var stars=5;
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function starStr(n){var s='';for(var i=1;i<=5;i++)s+=(i<=n?'\\u2605':'\\u2606');return s;}
+  function paintStars(){document.querySelectorAll('#rv-stars button').forEach(function(b){b.classList.toggle('on', +b.dataset.v<=stars);});}
+  window.loadReviews=function(){
+    try{
+      fetch(SB+'/rest/v1/reviews?select=name,stars,body,created_at&order=created_at.desc&limit=30',{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}})
+      .then(function(r){return r.json();})
+      .then(function(rows){
+        var L=document.getElementById('rv-list'); if(!L) return;
+        if(!rows || !rows.length){L.innerHTML='<div id="rv-empty"></div>'; return;}
+        L.innerHTML=rows.map(function(x){
+          var d=''; try{d=new Date(x.created_at).toLocaleDateString();}catch(e){}
+          return '<div class="rv-item"><div class="rv-head"><span class="rv-name">'+esc(x.name)+'</span><span class="rv-star">'+starStr(x.stars||5)+'</span><span class="rv-date">'+esc(d)+'</span></div><div class="rv-body">'+esc(x.body)+'</div></div>';
+        }).join('');
+      }).catch(function(){});
+    }catch(e){}
+  };
+  document.addEventListener('DOMContentLoaded', function(){
+    var sb=document.querySelectorAll('#rv-stars button');
+    sb.forEach(function(b){b.addEventListener('click', function(){stars=+b.dataset.v; paintStars(); window.loadReviews();});});
+    paintStars(); window.loadReviews();
+    var send=document.getElementById('rv-send');
+    if(send) send.addEventListener('click', function(){
+      var name=document.getElementById('rv-name').value.trim();
+      var body=document.getElementById('rv-body').value.trim();
+      var msg=document.getElementById('rv-msg');
+      var en=document.getElementById('story') && document.getElementById('story').classList.contains('en');
+      if(document.getElementById('rv-web').value){return;}
+      if(!name || !body){msg.style.color='#f2a0a0'; msg.textContent=en?'Please write your name and a comment.':'නමයි අදහසයි දෙකම ලියන්න.'; return;}
+      send.disabled=true; msg.style.color='#cfc39f'; msg.textContent=en?'Posting...':'දානවා...';
+      fetch(SB+'/rest/v1/reviews',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({name:name,stars:stars,body:body})})
+      .then(function(r){
+        if(r.ok){msg.style.color='#a7e8a0'; msg.textContent=en?'Thank you! Your comment is live.':'ස්තූතියි! ඔබේ අදහස දැන් හැමෝටම පේනවා.'; document.getElementById('rv-body').value=''; window.loadReviews();}
+        else{msg.style.color='#f2a0a0'; msg.textContent=en?'It did not go through — please try again.':'යවන්න බැරි වුණා — ආයෙත් උත්සාහ කරන්න.';}
+        send.disabled=false;
+      }).catch(function(){msg.style.color='#f2a0a0'; msg.textContent=en?'It did not go through — please try again.':'යවන්න බැරි වුණා — ආයෙත් උත්සාහ කරන්න.'; send.disabled=false;});
+    });
+  });
+})();
 </script>
 <script data-goatcounter="https://welapathkada.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
