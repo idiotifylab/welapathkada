@@ -182,8 +182,6 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
 </style>
 <div id="reviews">
 <h2><span class="tx-si">අදහස් සහ ඇගයීම්</span><span class="tx-en">Reviews &amp; Comments</span></h2>
-<p class="rv-sub"><span class="tx-si">ඔබේ කියවීම ගැන අදහසක් දාන්න — එය හැමෝටම පේනවා.</span><span class="tx-en">Leave a comment about your reading — everyone can see it.</span></p>
-<p class="rv-sub"><span class="tx-si">මේ අදහස් දැම්මේ තමන්ගේ කේන්දරය බලපු අයයි. ඔබේ කියවීම ගත්තට පස්සේ ඔබටත් අදහසක් දාන්න පුළුවන්.</span><span class="tx-en">These comments are from people who got their reading. After your reading, you can post yours too.</span></p>
 <div id="rv-list"></div>
 </div>
 
@@ -1108,7 +1106,7 @@ plLang();
   var SB='https://wnmpwgtxhelhmmjdmtyl.supabase.co', KEY='sb_publishable_rTQKUOU5Apze560o0uZEaQ_OeNQs2MX';
   var stars=5;
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  function starStr(n){var s='';for(var i=1;i<=5;i++)s+=(i<=n?'\\u2605':'\\u2606');return s;}
+  function starStr(n){var s='';for(var i=1;i<=5;i++)s+=(i<=n?'★':'☆');return s;}
   function paintStars(){document.querySelectorAll('#rv-stars button').forEach(function(b){b.classList.toggle('on', +b.dataset.v<=stars);});}
   window.loadReviews=function(){
     try{
@@ -1139,7 +1137,7 @@ plLang();
       send.disabled=true; msg.style.color='#cfc39f'; msg.textContent=en?'Posting...':'දානවා...';
       fetch(SB+'/rest/v1/reviews',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({name:name,stars:stars,body:body})})
       .then(function(r){
-        if(r.ok){msg.style.color='#a7e8a0'; msg.textContent=en?'Thank you! Your comment is live.':'ස්තූතියි! ඔබේ අදහස දැන් හැමෝටම පේනවා.'; document.getElementById('rv-body').value=''; window.loadReviews();}
+        if(r.ok){msg.style.color='#a7e8a0'; msg.textContent=en?'Thank you!':'ස්තූතියි!'; document.getElementById('rv-body').value=''; window.loadReviews();}
         else{msg.style.color='#f2a0a0'; msg.textContent=en?'It did not go through — please try again.':'යවන්න බැරි වුණා — ආයෙත් උත්සාහ කරන්න.';}
         send.disabled=false;
       }).catch(function(){msg.style.color='#f2a0a0'; msg.textContent=en?'It did not go through — please try again.':'යවන්න බැරි වුණා — ආයෙත් උත්සාහ කරන්න.'; send.disabled=false;});
