@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://idiotifylab.github.io/welapathkada/sitemap.xml
