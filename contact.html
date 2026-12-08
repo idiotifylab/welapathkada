@@ -76,7 +76,7 @@ document.getElementById('cform').addEventListener('submit', async (e) => {
   const en = LANG === 'en';
   st.textContent = en ? 'Sending...' : 'එවමින්...';
   try {
-    const r = await fetch('https://formsubmit.co/ajax/idiotifylab@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    const r = await fetch('https://formsubmit.co/ajax/welaapathkada@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ name: document.getElementById('c-name').value, email: document.getElementById('c-email').value, message: document.getElementById('c-msg').value, _subject: 'Welapathkada contact form' }) });
     if (!r.ok) throw new Error('send failed');
     st.textContent = en ? 'Thank you — your message was sent.' : 'ස්තූතියි — ඔබේ පණිවිඩය එව්වා.';
